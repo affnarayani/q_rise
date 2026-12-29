@@ -74,7 +74,7 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@v4
       with:
-        name: chatgpt-generate-error-screenshot
+        name: generate-answer-error-screenshot
         path: error/error_screenshot.png
         if-no-files-found: ignore
         retention-days: 3
@@ -83,7 +83,7 @@ jobs:
       if: always()
       run: |
         CHANGED=0
-        for f in json/status.json json/quora_cta_state.json locators/changed_locators.json locators/chatgpt_locators.txt locators/quora_locators.txt json/config.json; do
+        for f in json/status.json json/quora_cta_state.json locators/quora_locators.txt json/config.json; do
           if [ -f "$f" ] && ! git diff --quiet -- "$f"; then CHANGED=1; fi
           if [ -f "$f" ] && [ -n "$(git ls-files --others --exclude-standard -- "$f")" ]; then CHANGED=1; fi
         done
@@ -93,7 +93,7 @@ jobs:
           git pull origin ${GITHUB_REF_NAME} --rebase
           git stash pop || true
           echo "[OK] Staging and committing updated files..."
-          git add json/status.json json/quora_cta_state.json locators/changed_locators.json locators/chatgpt_locators.txt locators/quora_locators.txt json/config.json 2>/dev/null || true
+          git add json/status.json json/quora_cta_state.json locators/quora_locators.txt json/config.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "Automated: Update answer generation state and locator/config data [skip ci]"
             git push origin ${GITHUB_REF_NAME} || (git pull origin ${GITHUB_REF_NAME} --rebase && git push origin ${GITHUB_REF_NAME})

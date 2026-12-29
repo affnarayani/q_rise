@@ -21,10 +21,8 @@
     "quora_cta_state_file": "json/quora_cta_state.json",
     "topics_file": "data/topics.txt",
     "quora_cookies_dir": "quora_cookies",
-    "chatgpt_cookies_dir": "chatgpt_cookies",
     "error_dir": "error",
     "error_screenshot_file": "error/error_screenshot.png",
-    "locators_dir": "locators",
-    "changed_locators_file": "locators/changed_locators.json"
+    "locators_dir": "locators"
   }
 }

@@ -112,10 +112,9 @@ def run():
             config, "quora", "quora_post_answer_button", pw_context,
             "Locate and click Post button to submit answer",
             lambda obj: obj.first.click(timeout=10000),
-            allow_vision=True
         )
         if not ok_post:
-            print("[CRITICAL] Could not click 'Post' button after locator attempts and vision pass.", flush=True)
+            print("[CRITICAL] Could not click 'Post' button after locator attempts.", flush=True)
             if page:
                 save_error_screenshot(page, config)
             sys.exit(1)
@@ -127,7 +126,6 @@ def run():
             config, "quora", "quora_done_button", pw_context,
             "Locate and click Done button after posting answer if visible",
             lambda obj: obj.first.click(timeout=5000),
-            allow_vision=False
         )
         if ok_done:
             print("[OK] 'Done' button clicked successfully.", flush=True)

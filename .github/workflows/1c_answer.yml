@@ -22,7 +22,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v5
         with:
-          token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.PAT_TOKEN_ALL }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -89,7 +89,7 @@ jobs:
         run: |
           BRANCH_NAME="${GITHUB_REF_NAME:-main}"
           CHANGED=0
-          for f in json/status.json json/answered.json locators/changed_locators.json locators/quora_locators.txt locators/chatgpt_locators.txt json/config.json; do
+          for f in json/status.json json/answered.json locators/quora_locators.txt json/config.json; do
             if [ -f "$f" ] && ! git diff --quiet -- "$f"; then CHANGED=1; fi
             if [ -f "$f" ] && [ -n "$(git ls-files --others --exclude-standard -- "$f")" ]; then CHANGED=1; fi
           done
@@ -99,7 +99,7 @@ jobs:
             git pull origin "$BRANCH_NAME" --rebase
             git stash pop || true
             echo "[OK] Staging and committing updated files..."
-            git add json/status.json json/answered.json locators/changed_locators.json locators/quora_locators.txt locators/chatgpt_locators.txt json/config.json 2>/dev/null || true
+            git add json/status.json json/answered.json locators/quora_locators.txt json/config.json 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -m "chore: update automation state and locator/config data [skip ci]"
               git push origin "$BRANCH_NAME" || (git pull origin "$BRANCH_NAME" --rebase && git push origin "$BRANCH_NAME")

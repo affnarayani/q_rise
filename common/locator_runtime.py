@@ -1,7 +1,6 @@
 ﻿from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from common.locators import load_locator_groups
-from common.vision import vision_recover
 
 
 def _eval_expression(expr: str, context: Dict[str, Any]) -> Any:
@@ -84,39 +83,7 @@ def _pw_target(obj: Any) -> Any:
     return obj.first if hasattr(obj, "first") else obj
 
 
-def _apply_vision_fallback(config: Dict[str, Any], platform: str, locator_name: str, failed_exprs: List[str], context: Dict[str, Any], intent: str, extra: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    page = context.get("page")
-    if page is None:
-        return {"action": "none", "reason": "No page in context"}
-    return vision_recover(config, platform, locator_name, failed_exprs, page, intent, extra=extra)
-
-
-def _try_vision_action(result: Dict[str, Any], context: Dict[str, Any], value: Optional[str] = None) -> Any:
-    action = (result.get("action") or "none").lower()
-    coords = result.get("coordinates") or {}
-    page = context.get("page")
-    if page is None:
-        return None
-    try:
-        if action == "click" and isinstance(coords, dict) and "x" in coords and "y" in coords:
-            page.mouse.click(float(coords["x"]), float(coords["y"]))
-            return True
-        if action == "type" and isinstance(coords, dict) and "x" in coords and "y" in coords:
-            page.mouse.click(float(coords["x"]), float(coords["y"]))
-            page.keyboard.insert_text(value if value is not None else str(result.get("value", "")))
-            return True
-        if action == "scroll":
-            if isinstance(coords, dict) and "x" in coords and "y" in coords:
-                page.mouse.wheel(0, float(coords.get("y", 300)))
-            else:
-                page.mouse.wheel(0, 400)
-            return True
-    except Exception:
-        return None
-    return None
-
-
-def run_with_locator(config: Dict[str, Any], platform: str, locator_name: str, context: Dict[str, Any], intent: str, action_fn: Callable[[Any], Any], allow_vision: bool = True, vision_value: Optional[str] = None) -> Any:
+def run_with_locator(config: Dict[str, Any], platform: str, locator_name: str, context: Dict[str, Any], intent: str, action_fn: Callable[[Any], Any]) -> Any:
     candidates = get_locator_candidates(config, platform, locator_name, context)
     exprs = [e for e, _ in candidates]
     _, selected_obj, _ = resolve_locator(config, platform, locator_name, context)
@@ -139,17 +106,12 @@ def run_with_locator(config: Dict[str, Any], platform: str, locator_name: str, c
         except Exception as ex:
             errors.append(f"{e} :: {ex}")
 
-    if allow_vision:
-        vision_result = _apply_vision_fallback(config, platform, locator_name, exprs or [e for e, _ in ordered], context, intent, extra={"errors": errors[-5:]})
-        acted = _try_vision_action(vision_result, context, value=vision_value)
-        if acted is not None:
-            return acted
-    raise RuntimeError(f"All locators failed for {platform}:{locator_name}. Vision attempted for current run.")
+    raise RuntimeError(f"All locators failed for {platform}:{locator_name}.")
 
 
-def try_with_locator(config: Dict[str, Any], platform: str, locator_name: str, context: Dict[str, Any], intent: str, action_fn: Callable[[Any], Any], allow_vision: bool = True, vision_value: Optional[str] = None) -> Tuple[bool, Any]:
+def try_with_locator(config: Dict[str, Any], platform: str, locator_name: str, context: Dict[str, Any], intent: str, action_fn: Callable[[Any], Any]) -> Tuple[bool, Any]:
     try:
-        result = run_with_locator(config, platform, locator_name, context, intent, action_fn, allow_vision=allow_vision, vision_value=vision_value)
+        result = run_with_locator(config, platform, locator_name, context, intent, action_fn)
         return True, result
     except Exception as e:
         return False, e
